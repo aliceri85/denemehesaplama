@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deneme Sınavı Hesaplama</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --yellow: #d97706;
+    --yellow-light: #fffbeb;
+    --gray: #6b7280;
+    --gray-light: #f9fafb;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-soft: #6b7280;
+    --white: #ffffff;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f4ff;
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  header {
+    background: var(--blue);
+    color: white;
+    text-align: center;
+    padding: 20px 16px;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Soru sayısı seçimi */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title span.icon {
+    font-size: 1.2rem;
+  }
+
+  /* Soru sayısı toggle */
+  .toggle-group {
+    display: flex;
+    background: var(--gray-light);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: var(--gray);
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 2px 6px rgba(37,99,235,0.3);
+  }
+
+  /* Ders kartları */
+  .lesson-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--blue);
+    transition: transform 0.15s;
+  }
+
+  .lesson-card:hover {
+    transform: translateY(-1px);
+  }
+
+  .lesson-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .lesson-icon {
+    font-size: 1.3rem;
+  }
+
+  .lesson-name {
+    font-size: 1rem;
+    font-weight: 800;
+    flex: 1;
+  }
+
+  .lesson-info {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    background: var(--blue-light);
+    color: var(--blue);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .input-group.correct label { color: var(--green); }
+  .input-group.wrong label { color: var(--red); }
+
+  .input-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    transition: border-color 0.2s;
+    outline: none;
+    color: var(--text);
+    background: var(--gray-light);
+  }
+
+  .input-group.correct input:focus { border-color: var(--green); background: var(--green-light); }
+  .input-group.wrong input:focus { border-color: var(--red); background: var(--red-light); }
+
+  .input-group input:focus { background: white; }
+
+  .lesson-mini-result {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    text-align: right;
+    font-weight: 600;
+    min-height: 18px;
+  }
+
+  /* Hesapla butonu */
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 4px;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  }
+
+  .calc-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* Temizle butonu */
+  .clear-btn {
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    color: var(--gray);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+
+  .clear-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+  /* Sonuç paneli */
+  .result-panel {
+    display: none;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+    overflow: hidden;
+    margin-bottom: 16px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-panel.show { display: block; }
+
+  .result-top {
+    background: var(--blue);
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .result-score {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .result-score span {
+    font-size: 1.2rem;
+    opacity: 0.7;
+    font-weight: 600;
+  }
+
+  .result-label {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    opacity: 0.85;
+  }
+
+  .result-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  .result-body {
+    padding: 16px 20px;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .result-row .label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  .result-row .value {
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .net-positive { color: var(--green); }
+  .net-zero { color: var(--gray); }
+  .net-negative { color: var(--red); }
+
+  .error-box {
+    background: var(--red-light);
+    border: 1.5px solid #fca5a5;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--red);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: none;
+    margin-bottom: 12px;
+  }
+
+  .error-box.show { display: block; }
+
+  /* Performans renkleri */
+  .perf-excellent { background: #dcfce7; color: #15803d; }
+  .perf-good { background: #dbeafe; color: #1d4ed8; }
+  .perf-average { background: #fef9c3; color: #854d0e; }
+  .perf-low { background: #fee2e2; color: #b91c1c; }
+
+  footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📝 Deneme Sınavı Hesaplama</h1>
+  <p>500 tam puan üzerinden net hesaplama</p>
+</header>
+
+<div class="container">
+
+  <!-- Soru sayısı seçimi -->
+  <div class="card">
+    <div class="card-title"><span class="icon">⚙️</span> Soru Sayısı Seçin</div>
+    <div class="toggle-group">
+      <button class="toggle-btn" id="btn75" onclick="setSoru(75)">75 Soru</button>
+      <button class="toggle-btn active" id="btn90" onclick="setSoru(90)">90 Soru</button>
+    </div>
+    <div id="soruBilgi" style="margin-top:10px; font-size:0.8rem; color:var(--text-soft); font-weight:600; text-align:center;"></div>
+  </div>
+
+  <!-- Ders kartları -->
+  <div id="dersler"></div>
+
+  <!-- Hata kutusu -->
+  <div class="error-box" id="errorBox">⚠️ <span id="errorMsg"></span></div>
+
+  <!-- Hesapla butonu -->
+  <button class="calc-btn" onclick="hesapla()">🔢 Puanı Hesapla</button>
+  <button class="clear-btn" onclick="temizle()">🗑️ Temizle</button>
+
+  <!-- Sonuç -->
+  <div class="result-panel" id="resultPanel">
+    <div class="result-top">
+      <div class="result-score" id="rScore">0<span> / 500</span></div>
+      <div class="result-label">Toplam Puanınız</div>
+      <div class="result-badge" id="rBadge"></div>
+    </div>
+    <div class="result-body" id="rBody"></div>
+  </div>
+
+  <footer>Ortaokul Deneme Sınavı Hesaplama Aracı</footer>
+</div>
+
+<script>
+// ---- Ders tanımları ----
+// 90 soru: Türkçe/Mat/Fen=20, Sosyal/İng/Din=10 → toplam 90
+// Katsayılar: 20 soruluk ders → 500/90*ağırlık; basit eşit dağılım için her soru eşit puan
+// Her doğru = 500/90 ≈ 5.556 puan; net = doğru - yanlış/3
+const DERSLER_90 = [
+  { ad: "Türkçe",          icon: "📖", soru: 20 },
+  { ad: "Matematik",       icon: "🔢", soru: 20 },
+  { ad: "Fen Bilimleri",   icon: "🔬", soru: 20 },
+  { ad: "Sosyal Bilgiler", icon: "🌍", soru: 10 },
+  { ad: "İngilizce",       icon: "🌐", soru: 10 },
+  { ad: "Din Kültürü",     icon: "☪️",  soru: 10 },
+];
+
+// 75 soru: Türkçe/Mat/Fen=15, Sosyal/İng/Din=10 → toplam 75
+const DERSLER_75 = [
+  { ad: "Türkçe",          icon: "📖", soru: 15 },
+  { ad: "Matematik",       icon: "🔢", soru: 15 },
+  { ad: "Fen Bilimleri",   icon: "🔬", soru: 15 },
+  { ad: "Sosyal Bilgiler", icon: "🌍", soru: 10 },
+  { ad: "İngilizce",       icon: "🌐", soru: 10 },
+  { ad: "Din Kültürü",     icon: "☪️",  soru: 10 },
+];
+
+let soruSayisi = 90;
+let dersler = DERSLER_90;
+
+function setSoru(n) {
+  soruSayisi = n;
+  dersler = n === 90 ? DERSLER_90 : DERSLER_75;
+  document.getElementById("btn90").classList.toggle("active", n === 90);
+  document.getElementById("btn75").classList.toggle("active", n === 75);
+  renderDersler();
+  gizleSonuc();
+}
+
+function renderDersler() {
+  const container = document.getElementById("dersler");
+  container.innerHTML = "";
+
+  // Bilgi
+  const toplam = dersler.reduce((s, d) => s + d.soru, 0);
+  document.getElementById("soruBilgi").textContent =
+    `Toplam ${toplam} soru — Her yanlış cevap ⅓ puan düşürür`;
+
+  dersler.forEach((ders, i) => {
+    const div = document.createElement("div");
+    div.className = "lesson-card";
+    div.innerHTML = `
+      <div class="lesson-header">
+        <span class="lesson-icon">${ders.icon}</span>
+        <span class="lesson-name">${ders.ad}</span>
+        <span class="lesson-info">${ders.soru} soru</span>
+      </div>
+      <div class="inputs-row">
+        <div class="input-group correct">
+          <label>✅ Doğru</label>
+          <input type="number" id="d${i}" min="0" max="${ders.soru}" placeholder="0"
+            oninput="miniHesap(${i})" onblur="miniHesap(${i})">
+        </div>
+        <div class="input-group wrong">
+          <label>❌ Yanlış</label>
+          <input type="number" id="y${i}" min="0" max="${ders.soru}" placeholder="0"
+            oninput="miniHesap(${i})" onblur="miniHesap(${i})">
+        </div>
+      </div>
+      <div class="lesson-mini-result" id="mini${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function puanPerSoru() {
+  const toplamSoru = dersler.reduce((s, d) => s + d.soru, 0);
+  return 500 / toplamSoru;
+}
+
+function miniHesap(i) {
+  const d = parseInt(document.getElementById("d" + i).value) || 0;
+  const y = parseInt(document.getElementById("y" + i).value) || 0;
+  const net = d - (y / 3);
+  const puan = net * puanPerSoru();
+  const el = document.getElementById("mini" + i);
+
+  if (d === 0 && y === 0) { el.textContent = ""; return; }
+
+  const sign = net >= 0 ? "+" : "";
+  el.innerHTML = `Net: <b style="color:${net >= 0 ? 'var(--green)' : 'var(--red)'}">${sign}${net.toFixed(2)}</b>
+    &nbsp;→&nbsp; <b>${puan.toFixed(2)} puan</b>`;
+  gizleSonuc();
+}
+
+function gizleSonuc() {
+  document.getElementById("resultPanel").classList.remove("show");
+  document.getElementById("errorBox").classList.remove("show");
+}
+
+function hesapla() {
+  document.getElementById("errorBox").classList.remove("show");
+
+  let toplamPuan = 0;
+  let satirlar = "";
+  let hata = null;
+
+  for (let i = 0; i < dersler.length; i++) {
+    const d = parseInt(document.getElementById("d" + i).value) || 0;
+    const y = parseInt(document.getElementById("y" + i).value) || 0;
+    const bos = dersler[i].soru - d - y;
+    const net = d - (y / 3);
+    const puan = net * puanPerSoru();
+
+    if (d + y > dersler[i].soru) {
+      hata = `${dersler[i].ad}: Doğru + Yanlış toplamı ${dersler[i].soru} soruyu geçemez!`;
+      break;
+    }
+    if (d < 0 || y < 0) {
+      hata = `${dersler[i].ad}: Negatif değer girilemez.`;
+      break;
+    }
+
+    toplamPuan += puan;
+
+    const netClass = net > 0 ? "net-positive" : net < 0 ? "net-negative" : "net-zero";
+    satirlar += `
+      <div class="result-row">
+        <div class="label">${dersler[i].icon} ${dersler[i].ad}</div>
+        <div class="value ${netClass}">
+          Net ${net >= 0 ? "+" : ""}${net.toFixed(2)} → ${puan.toFixed(2)} puan
+        </div>
+      </div>`;
+  }
+
+  if (hata) {
+    document.getElementById("errorMsg").textContent = hata;
+    document.getElementById("errorBox").classList.add("show");
+    return;
+  }
+
+  toplamPuan = Math.max(0, toplamPuan);
+
+  // Performans
+  let badge, badgeClass;
+  if (toplamPuan >= 450) { badge = "🏆 Mükemmel!"; badgeClass = "perf-excellent"; }
+  else if (toplamPuan >= 350) { badge = "👍 İyi"; badgeClass = "perf-good"; }
+  else if (toplamPuan >= 250) { badge = "📈 Gelişiyor"; badgeClass = "perf-average"; }
+  else { badge = "💪 Çalışmaya Devam"; badgeClass = "perf-low"; }
+
+  document.getElementById("rScore").innerHTML = `${toplamPuan.toFixed(2)}<span> / 500</span>`;
+  document.getElementById("rBadge").textContent = badge;
+  document.getElementById("rBadge").className = `result-badge ${badgeClass}`;
+
+  // Yüzde satırı
+  const yuzde = ((toplamPuan / 500) * 100).toFixed(1);
+  document.getElementById("rBody").innerHTML = satirlar + `
+    <div class="result-row" style="margin-top:8px; padding-top:14px; border-top:2px solid var(--blue-light);">
+      <div class="label" style="color:var(--blue); font-weight:800;">📊 Başarı Oranı</div>
+      <div class="value" style="color:var(--blue);">%${yuzde}</div>
+    </div>`;
+
+  document.getElementById("resultPanel").classList.add("show");
+  document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function temizle() {
+  dersler.forEach((_, i) => {
+    document.getElementById("d" + i).value = "";
+    document.getElementById("y" + i).value = "";
+    document.getElementById("mini" + i).textContent = "";
+  });
+  gizleSonuc();
+}
+
+// İlk yükleme
+renderDersler();
+setSoru(90);
+</script>
+</body>
+</html>
